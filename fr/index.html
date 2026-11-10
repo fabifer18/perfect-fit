@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculateur La Taille Parfaite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: one calm column like a pattern page — inputs as numbered steps, the answer as a "tag" pinned below */
+:root{
+  --bg:#f2f4f6; --paper:#ffffff; --ink:#1d2a36; --soft:#5a6b7a; --line:#d5dde4;
+  --accent:#2a5f7f; --accent-ink:#ffffff; --wool:#c98a2e; --good:#2f7d4f; --warn:#a8552a; --tint:#e6eef3;
+  --display:"Bitter", Georgia, serif; --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151c22; --paper:#1d262e; --ink:#e8eef2; --soft:#9fb0bd; --line:#33424e;
+  --accent:#7db4d4; --accent-ink:#10202b; --wool:#e0a95a; --good:#6cc08f; --warn:#e39368; --tint:#22313c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151c22; --paper:#1d262e; --ink:#e8eef2; --soft:#9fb0bd; --line:#33424e;
+  --accent:#7db4d4; --accent-ink:#10202b; --wool:#e0a95a; --good:#6cc08f; --warn:#e39368; --tint:#22313c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+input,select{min-width:0}
+.size>div,.row>div,.wrap>*{min-width:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header h1{font-family:var(--display);font-size:2rem;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--soft)}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--wool);font-weight:700;margin-bottom:6px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.step h2{font-family:var(--display);font-size:1.25rem;margin:0;display:flex;gap:12px;align-items:baseline}
+.step h2 span{color:var(--accent);font-variant-numeric:tabular-nums}
+.hint{color:var(--soft);font-size:.92rem;margin:0}
+label{font-weight:700;display:block;margin-bottom:4px}
+input,select{font:inherit;font-size:1.1rem;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.units{display:flex;gap:8px}
+.units button,.fit button{font:inherit;flex:1;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.units button[aria-pressed="true"],.fit button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fit button small{display:block;font-size:.8rem;opacity:.85}
+.sizes{display:flex;flex-direction:column;gap:8px}
+.size{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 44px;gap:8px;align-items:end}
+.size .x{font:inherit;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--soft);cursor:pointer}
+.add{font:inherit;padding:12px;border-radius:10px;border:2px dashed var(--line);background:none;color:var(--accent);font-weight:700;cursor:pointer}
+.mini{font-size:.8rem;color:var(--soft);font-weight:400}
+.answer{background:var(--tint);border:2px solid var(--accent);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.answer h2{font-family:var(--display);margin:0;font-size:1.5rem;text-wrap:balance}
+.answer p{margin:0}
+.big{font-family:var(--display);font-size:1.15rem}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:1rem}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+tr.pick td{font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700;border:1.5px solid currentColor}
+.ok{color:var(--good)} .bad{color:var(--warn)} .meh{color:var(--soft)}
+.example{font-size:.85rem;color:var(--wool);font-weight:700}
+@media (max-width:460px){.size{grid-template-columns:1fr 1fr 1fr 40px}.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.answer{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">La Bible du Tricot · La Taille Parfaite</div>
+    <h1>Tricotez la taille qui vous va, avant de monter les mailles</h1>
+    <p>Remplissez quatre choses tirées de votre modèle et de votre échantillon. Le calculateur vous dit quelle taille tricoter, ce qu'elle mesurera vraiment avec votre tricot et combien de laine acheter.</p>
+    <p class="example">Déjà rempli avec un exemple pour que vous voyiez comment ça marche. Changez n'importe quel chiffre.</p>
+  </header>
+
+  <section class="step">
+    <h2><span>1</span> Vos mesures</h2>
+    <div>
+      <label for="bust">Votre tour de poitrine, à l'endroit le plus fort <span class="mini" data-u></span></label>
+      <input id="bust" type="number" inputmode="decimal" step="0.5" value="96">
+    </div>
+    <div>
+      <label>Comment aimez-vous qu'il tombe ?</label>
+      <div class="fit" role="group" aria-label="Fit">
+        <button type="button" data-ease="3" aria-pressed="false">Ajusté<small data-e="3"></small></button>
+        <button type="button" data-ease="8" aria-pressed="true">Classique<small data-e="8"></small></button>
+        <button type="button" data-ease="15" aria-pressed="false">Ample<small data-e="15"></small></button>
+        <button type="button" data-ease="25" aria-pressed="false">Oversize<small data-e="25"></small></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span>2</span> Votre échantillon</h2>
+    <p class="hint">Tricotez un carré d'environ 15 × 15 cm avec la laine et les aiguilles que vous allez utiliser. Lavez-le, laissez-le sécher à plat, puis comptez les mailles sur 10 cm, au milieu.</p>
+    <div>
+      <label for="mygauge">Vos mailles sur 10 cm <span class="mini" data-g></span></label>
+      <input id="mygauge" type="number" inputmode="decimal" step="0.5" value="20">
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span>3</span> Ce que dit le modèle</h2>
+    <div>
+      <label for="pgauge">Échantillon du modèle : mailles sur 10 cm <span class="mini" data-g></span></label>
+      <input id="pgauge" type="number" inputmode="decimal" step="0.5" value="22">
+      <p class="hint">Cherchez « Échantillon » en haut du modèle.</p>
+    </div>
+    <div>
+      <label>Tailles et tour de poitrine du pull fini <span class="mini">(cherchez « Mesures du vêtement fini »)</span></label>
+      <div class="sizes" id="sizes"></div>
+      <button type="button" class="add" id="add">+ Ajouter une taille</button>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span>4</span> Votre laine</h2>
+    <p class="hint">Les mètres sont écrits sur l'étiquette de la pelote, à côté des grammes (par exemple 50 g = 125 m). Comparez les mètres, pas les grammes.</p>
+    <div class="row">
+      <div><label for="plen">Laine du modèle : mètres par pelote <span class="mini" data-l></span></label>
+        <input id="plen" type="number" inputmode="decimal" value="125"></div>
+      <div><label for="mylen">Votre laine : mètres par pelote <span class="mini" data-l></span></label>
+        <input id="mylen" type="number" inputmode="decimal" value="100"></div>
+    </div>
+  </section>
+
+  <section class="answer" id="answer" aria-live="polite"></section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let unit="cm", ease=8;
+let sizes=[["36",92,8],["38",96,9],["40",100,10],["42",104,11],["44",108,12],["46",112,13]];
+const easeIn={3:1,8:3,15:6,25:10};
+const fmt=v=>(unit==="cm"?(Math.round(v*2)/2).toString().replace(/\.0$/,""):(Math.round(v*4)/4).toString()).replace(".",",");
+function drawSizes(){
+  $("#sizes").innerHTML=sizes.map((s,i)=>`
+   <div class="size">
+     <div><label for="sn${i}" class="mini">Taille</label><input id="sn${i}" value="${s[0]}" data-i="${i}" data-k="0"></div>
+     <div><label for="sb${i}" class="mini">Poitrine finie (${unit})</label><input id="sb${i}" type="number" inputmode="decimal" step="0.5" value="${s[1]}" data-i="${i}" data-k="1"></div>
+     <div><label for="sy${i}" class="mini">Pelotes</label><input id="sy${i}" type="number" inputmode="decimal" value="${s[2]}" data-i="${i}" data-k="2"></div>
+     <button type="button" class="x" aria-label="Retirer la taille ${s[0]}" data-del="${i}">×</button>
+   </div>`).join("");
+}
+function labels(){
+  $$("[data-u]").forEach(e=>e.textContent=`(${unit})`);
+  $$("[data-g]").forEach(e=>e.textContent=unit==="cm"?"":"(4 in)");
+  $$("[data-l]").forEach(e=>e.textContent=unit==="cm"?"(mètres)":"(yards)");
+  $$("[data-e]").forEach(e=>{const v=+e.dataset.e;e.textContent=unit==="cm"?`+${v} cm`:`+${easeIn[v]} in`});
+  $$("label[for=mygauge],label[for=pgauge]").forEach(l=>l.firstChild.textContent=l.htmlFor==="mygauge"?(unit==="cm"?"Vos mailles sur 10 cm ":"Vos mailles sur 4 in "):(unit==="cm"?"Échantillon du modèle : mailles sur 10 cm ":"Échantillon du modèle : mailles sur 4 in "));
+}
+function calc(){
+  const bust=+$("#bust").value, my=+$("#mygauge").value, pg=+$("#pgauge").value;
+  const e=unit==="cm"?ease:easeIn[ease], target=bust+e, tol=unit==="cm"?5:2;
+  const rows=sizes.filter(s=>s[1]>0).map(s=>({name:s[0],pat:s[1],balls:s[2],real:s[1]*pg/my}));
+  if(!bust||!my||!pg||!rows.length){$("#answer").innerHTML="<h2>Remplissez les chiffres ci-dessus</h2><p>La réponse s'affiche ici dès que chaque étape a un chiffre.</p>";return}
+  rows.forEach(r=>r.ease=r.real-bust);
+  const pick=rows.reduce((a,b)=>Math.abs(b.real-target)<Math.abs(a.real-target)?b:a);
+  const naive=rows.reduce((a,b)=>Math.abs(b.pat-target)<Math.abs(a.pat-target)?b:a);
+  const tag=r=>{const d=r.ease;
+    if(d<0) return `<span class="pill bad">Trop serré</span>`;
+    if(Math.abs(r.real-target)<=tol) return `<span class="pill ok">Votre aisance</span>`;
+    return r.real>target?`<span class="pill meh">Plus ample</span>`:`<span class="pill meh">Plus ajusté</span>`};
+  const diff=my-pg, half=unit==="cm"?0.5:1;
+  let needle="";
+  if(Math.abs(diff)>=half){
+    needle=diff>0?`Vous tricotez plus serré que la créatrice (${fmt(my)} mailles au lieu de ${fmt(pg)}). Tout ce que vous tricotez sort plus petit que ce que dit le modèle.`
+                 :`Vous tricotez plus lâche que la créatrice (${fmt(my)} mailles au lieu de ${fmt(pg)}). Tout ce que vous tricotez sort plus grand que ce que dit le modèle.`;
+  } else needle=`Votre échantillon correspond au modèle : les tailles mesureront ce qui est écrit.`;
+  const L=+$("#mylen").value, PL=+$("#plen").value;
+  const balls=pick.balls&&L&&PL?Math.ceil(pick.balls*PL/L*1.1):null;
+  let warn="";
+  if(naive.name!==pick.name) warn=`<p>En suivant le modèle à la lettre, vous auriez choisi la taille <b>${naive.name}</b>, et avec votre tricot elle mesurerait <b>${fmt(naive.real)} ${unit}</b>.</p>`;
+  $("#answer").innerHTML=`
+    <div class="eyebrow">Votre réponse</div>
+    <h2>Tricotez la taille ${pick.name}. Elle mesurera ${fmt(pick.real)} ${unit} de tour.</h2>
+    <p class="big">Soit ${fmt(pick.ease)} ${unit} d'aisance sur votre tour de poitrine de ${fmt(bust)} ${unit}, juste ce qu'il faut pour la coupe choisie.</p>
+    <p>${needle}</p>
+    ${warn}
+    ${balls?`<p><b>Laine à acheter : ${balls} pelotes</b> de votre laine (10 % de marge compris, pour ne pas manquer sur la dernière manche).</p>`:""}
+    <div class="tbl"><table>
+      <thead><tr><th>Taille</th><th>Le modèle dit</th><th>Avec votre tricot</th><th></th></tr></thead>
+      <tbody>${rows.map(r=>`<tr class="${r===pick?"pick":""}"><td>${r.name}</td><td>${fmt(r.pat)} ${unit}</td><td>${fmt(r.real)} ${unit}</td><td>${tag(r)}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="hint">Longueurs : quand le modèle dit « tricotez jusqu'à ce que la pièce mesure… », suivez la mesure, pas le nombre de rangs. Vos rangs peuvent être plus hauts ou plus bas que ceux de la créatrice.</p>`;
+}
+document.addEventListener("input",ev=>{const t=ev.target;
+  if(t.dataset.i!==undefined){const v=t.dataset.k==="0"?t.value:+t.value;sizes[+t.dataset.i][+t.dataset.k]=v}
+  calc()});
+document.addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.del!==undefined){sizes.splice(+t.dataset.del,1);drawSizes();calc()}
+  else if(t.id==="add"){sizes.push(["",0,0]);drawSizes()}
+  else if(t.dataset.ease){ease=+t.dataset.ease;$$(".fit button").forEach(b=>b.setAttribute("aria-pressed",b===t));calc()}
+  else if(t.id==="u-cm"||t.id==="u-in"){const nu=t.id==="u-cm"?"cm":"in";if(nu===unit)return;
+    const f=nu==="in"?1/2.54:2.54;
+    $("#bust").value=Math.round(+$("#bust").value*f*2)/2;
+    sizes=sizes.map(s=>[s[0],Math.round(s[1]*f*2)/2,s[2]]);
+    const lf=nu==="in"?1.0936:1/1.0936;$("#plen").value=Math.round(+$("#plen").value*lf);$("#mylen").value=Math.round(+$("#mylen").value*lf);
+    unit=nu;$("#u-cm").setAttribute("aria-pressed",unit==="cm");$("#u-in").setAttribute("aria-pressed",unit==="in");
+    drawSizes();labels();calc()}
+});
+drawSizes();labels();calc();
+</script>
+</body>
+</html>
