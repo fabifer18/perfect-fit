@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор «Идеальный размер»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Noto+Sans:wght@400;700&display=swap">
+<style>
+/* Layout: one calm column like a pattern page — inputs as numbered steps, the answer as a "tag" pinned below */
+:root{
+  --bg:#f2f4f6; --paper:#ffffff; --ink:#1d2a36; --soft:#5a6b7a; --line:#d5dde4;
+  --accent:#2a5f7f; --accent-ink:#ffffff; --wool:#c98a2e; --good:#2f7d4f; --warn:#a8552a; --tint:#e6eef3;
+  --display:"Bitter", Georgia, serif; --body:"Noto Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151c22; --paper:#1d262e; --ink:#e8eef2; --soft:#9fb0bd; --line:#33424e;
+  --accent:#7db4d4; --accent-ink:#10202b; --wool:#e0a95a; --good:#6cc08f; --warn:#e39368; --tint:#22313c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151c22; --paper:#1d262e; --ink:#e8eef2; --soft:#9fb0bd; --line:#33424e;
+  --accent:#7db4d4; --accent-ink:#10202b; --wool:#e0a95a; --good:#6cc08f; --warn:#e39368; --tint:#22313c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+input,select{min-width:0}
+.size>div,.row>div,.wrap>*{min-width:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header h1{font-family:var(--display);font-size:2rem;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--soft)}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--wool);font-weight:700;margin-bottom:6px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.step h2{font-family:var(--display);font-size:1.25rem;margin:0;display:flex;gap:12px;align-items:baseline}
+.step h2 span{color:var(--accent);font-variant-numeric:tabular-nums}
+.hint{color:var(--soft);font-size:.92rem;margin:0}
+label{font-weight:700;display:block;margin-bottom:4px}
+input,select{font:inherit;font-size:1.1rem;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.units{display:flex;gap:8px}
+.units button,.fit button{font:inherit;flex:1;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.units button[aria-pressed="true"],.fit button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fit button small{display:block;font-size:.8rem;opacity:.85}
+.sizes{display:flex;flex-direction:column;gap:8px}
+.size{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 44px;gap:8px;align-items:end}
+.size .x{font:inherit;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--soft);cursor:pointer}
+.add{font:inherit;padding:12px;border-radius:10px;border:2px dashed var(--line);background:none;color:var(--accent);font-weight:700;cursor:pointer}
+.mini{font-size:.8rem;color:var(--soft);font-weight:400}
+.answer{background:var(--tint);border:2px solid var(--accent);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.answer h2{font-family:var(--display);margin:0;font-size:1.5rem;text-wrap:balance}
+.answer p{margin:0}
+.big{font-family:var(--display);font-size:1.15rem}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:1rem}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+tr.pick td{font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700;border:1.5px solid currentColor}
+.ok{color:var(--good)} .bad{color:var(--warn)} .meh{color:var(--soft)}
+.example{font-size:.85rem;color:var(--wool);font-weight:700}
+@media (max-width:460px){.size{grid-template-columns:1fr 1fr 1fr 40px}.row{grid-template-columns:1fr}table{font-size:.9rem}th,td{padding:9px 3px}th{letter-spacing:.02em}.pill{padding:2px 6px;font-size:.75rem}}
+@media (prefers-reduced-motion:no-preference){.answer{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Большая книга вязания · Идеальный размер</div>
+    <h1>Свяжи размер, который тебе подойдёт, ещё до набора петель</h1>
+    <p>Впиши четыре цифры из описания и из образца. Калькулятор подскажет, какой размер вязать, каким он на самом деле получится с твоей плотностью и сколько пряжи купить.</p>
+    <p class="example">Для наглядности здесь уже стоит пример. Поменяй любую цифру на свою.</p>
+  </header>
+
+  <section class="step">
+    <h2><span>1</span> Твои мерки</h2>
+    <div>
+      <label for="bust">Обхват груди по самым выступающим точкам <span class="mini" data-u></span></label>
+      <input id="bust" type="number" inputmode="decimal" step="0.5" value="96">
+    </div>
+    <div>
+      <label>Как должен сидеть свитер?</label>
+      <div class="fit" role="group" aria-label="Силуэт">
+        <button type="button" data-ease="3" aria-pressed="false">Облегающий<small data-e="3"></small></button>
+        <button type="button" data-ease="8" aria-pressed="true">Классический<small data-e="8"></small></button>
+        <button type="button" data-ease="15" aria-pressed="false">Свободный<small data-e="15"></small></button>
+        <button type="button" data-ease="25" aria-pressed="false">Оверсайз<small data-e="25"></small></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span>2</span> Твой образец</h2>
+    <p class="hint">Свяжи квадрат примерно 15 × 15 см той пряжей и теми спицами, которыми собираешься вязать. Постирай его, высуши в расправленном виде, а потом посчитай петли на 10 см в центре.</p>
+    <div>
+      <label for="mygauge">Твои петли на 10 см <span class="mini" data-g></span></label>
+      <input id="mygauge" type="number" inputmode="decimal" step="0.5" value="20">
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span>3</span> Что сказано в описании</h2>
+    <div>
+      <label for="pgauge">Плотность по описанию: петли на 10 см <span class="mini" data-g></span></label>
+      <input id="pgauge" type="number" inputmode="decimal" step="0.5" value="22">
+      <p class="hint">Ищи «Плотность вязания» в начале описания.</p>
+    </div>
+    <div>
+      <label>Размеры и обхват груди готового изделия <span class="mini">(ищи «Размеры готового изделия»)</span></label>
+      <div class="sizes" id="sizes"></div>
+      <button type="button" class="add" id="add">+ Добавить размер</button>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span>4</span> Твоя пряжа</h2>
+    <p class="hint">Метраж указан на этикетке мотка рядом с граммами (например, 50 г = 125 м). Сравнивай метры, а не граммы.</p>
+    <div class="row">
+      <div><label for="plen">Пряжа из описания: метров в мотке <span class="mini" data-l></span></label>
+        <input id="plen" type="number" inputmode="decimal" value="125"></div>
+      <div><label for="mylen">Твоя пряжа: метров в мотке <span class="mini" data-l></span></label>
+        <input id="mylen" type="number" inputmode="decimal" value="100"></div>
+    </div>
+  </section>
+
+  <section class="answer" id="answer" aria-live="polite"></section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let unit="cm", ease=8;
+let sizes=[["42",92,8],["44",96,9],["46",100,10],["48",104,11],["50",108,12],["52",112,13]];
+const easeIn={3:1,8:3,15:6,25:10};
+const fmt=v=>(unit==="cm"?(Math.round(v*2)/2).toString().replace(/\.0$/,""):(Math.round(v*4)/4).toString()).replace(".",",");
+function drawSizes(){
+  $("#sizes").innerHTML=sizes.map((s,i)=>`
+   <div class="size">
+     <div><label for="sn${i}" class="mini">Размер</label><input id="sn${i}" value="${s[0]}" data-i="${i}" data-k="0"></div>
+     <div><label for="sb${i}" class="mini">Обхват изделия (см)</label><input id="sb${i}" type="number" inputmode="decimal" step="0.5" value="${s[1]}" data-i="${i}" data-k="1"></div>
+     <div><label for="sy${i}" class="mini">Мотки</label><input id="sy${i}" type="number" inputmode="decimal" value="${s[2]}" data-i="${i}" data-k="2"></div>
+     <button type="button" class="x" aria-label="Удалить размер ${s[0]}" data-del="${i}">×</button>
+   </div>`).join("");
+}
+function labels(){
+  $$("[data-u]").forEach(e=>e.textContent="(см)");
+  $$("[data-g]").forEach(e=>e.textContent=unit==="cm"?"":"(4 in)");
+  $$("[data-l]").forEach(e=>e.textContent=unit==="cm"?"":"");
+  $$("[data-e]").forEach(e=>{const v=+e.dataset.e;e.textContent=`+${v} см`});
+  $$("label[for=mygauge],label[for=pgauge]").forEach(l=>l.firstChild.textContent=l.htmlFor==="mygauge"?(unit==="cm"?"Твои петли на 10 см ":"Твои петли на 10 см "):(unit==="cm"?"Плотность по описанию: петли на 10 см ":"Плотность по описанию: петли на 10 см "));
+}
+function calc(){
+  const bust=+$("#bust").value, my=+$("#mygauge").value, pg=+$("#pgauge").value;
+  const e=unit==="cm"?ease:easeIn[ease], target=bust+e, tol=unit==="cm"?5:2;
+  const rows=sizes.filter(s=>s[1]>0).map(s=>({name:s[0],pat:s[1],balls:s[2],real:s[1]*pg/my}));
+  if(!bust||!my||!pg||!rows.length){$("#answer").innerHTML="<h2>Заполни цифры выше</h2><p>Ответ появится здесь, как только в каждом шаге будет цифра.</p>";return}
+  rows.forEach(r=>r.ease=r.real-bust);
+  const pick=rows.reduce((a,b)=>Math.abs(b.real-target)<Math.abs(a.real-target)?b:a);
+  const naive=rows.reduce((a,b)=>Math.abs(b.pat-target)<Math.abs(a.pat-target)?b:a);
+  const tag=r=>{const d=r.ease;
+    if(d<0) return `<span class="pill bad">Мал</span>`;
+    if(Math.abs(r.real-target)<=tol) return `<span class="pill ok">Твой размер</span>`;
+    return r.real>target?`<span class="pill meh">Свободнее</span>`:`<span class="pill meh">Теснее</span>`};
+  const diff=my-pg, half=unit==="cm"?0.5:1;
+  let needle="";
+  if(Math.abs(diff)>=half){
+    needle=diff>0?`Ты вяжешь плотнее, чем автор описания (твой образец: ${fmt(my)} п. на 10 см, в описании: ${fmt(pg)}). Всё, что ты свяжешь, получится меньше, чем указано в описании.`
+                 :`Ты вяжешь свободнее, чем автор описания (твой образец: ${fmt(my)} п. на 10 см, в описании: ${fmt(pg)}). Всё, что ты свяжешь, получится больше, чем указано в описании.`;
+  } else needle=`Твоя плотность совпадает с описанием, поэтому размеры получатся такими, как написано.`;
+  const L=+$("#mylen").value, PL=+$("#plen").value;
+  const balls=pick.balls&&L&&PL?Math.ceil(pick.balls*PL/L*1.1):null;
+  let warn="";
+  if(naive.name!==pick.name) warn=`<p>Если бы ты вязала строго по описанию, ты бы выбрала размер <b>${naive.name}</b>, а с твоей плотностью он получился бы <b>${fmt(naive.real)}&nbsp;см</b> в обхвате.</p>`;
+  $("#answer").innerHTML=`
+    <div class="eyebrow">Твой результат</div>
+    <h2>Вяжи размер ${pick.name}. Обхват груди получится ${fmt(pick.real)}&nbsp;см.</h2>
+    <p class="big">Это ${fmt(pick.ease)}&nbsp;см прибавки на свободу облегания к твоему обхвату ${fmt(bust)}&nbsp;см — как раз для выбранного силуэта.</p>
+    <p>${needle}</p>
+    ${warn}
+    ${balls?`<p><b>Купить мотков твоей пряжи: ${balls}</b> (уже с запасом 10%, чтобы хватило на последний рукав).</p>`:""}
+    <div class="tbl"><table>
+      <thead><tr><th>Размер</th><th>В описании</th><th>С твоей плотностью</th><th></th></tr></thead>
+      <tbody>${rows.map(r=>`<tr class="${r===pick?"pick":""}"><td>${r.name}</td><td>${fmt(r.pat)}&nbsp;см</td><td>${fmt(r.real)}&nbsp;см</td><td>${tag(r)}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="hint">Длина: когда в описании сказано «вяжи, пока деталь не достигнет…», ориентируйся на сантиметры, а не на число рядов. Твои ряды могут быть выше или ниже, чем у автора.</p>`;
+}
+document.addEventListener("input",ev=>{const t=ev.target;
+  if(t.dataset.i!==undefined){const v=t.dataset.k==="0"?t.value:+t.value;sizes[+t.dataset.i][+t.dataset.k]=v}
+  calc()});
+document.addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.del!==undefined){sizes.splice(+t.dataset.del,1);drawSizes();calc()}
+  else if(t.id==="add"){sizes.push(["",0,0]);drawSizes()}
+  else if(t.dataset.ease){ease=+t.dataset.ease;$$(".fit button").forEach(b=>b.setAttribute("aria-pressed",b===t));calc()}
+  else if(t.id==="u-cm"||t.id==="u-in"){const nu=t.id==="u-cm"?"cm":"in";if(nu===unit)return;
+    const f=nu==="in"?1/2.54:2.54;
+    $("#bust").value=Math.round(+$("#bust").value*f*2)/2;
+    sizes=sizes.map(s=>[s[0],Math.round(s[1]*f*2)/2,s[2]]);
+    const lf=nu==="in"?1.0936:1/1.0936;$("#plen").value=Math.round(+$("#plen").value*lf);$("#mylen").value=Math.round(+$("#mylen").value*lf);
+    unit=nu;$("#u-cm").setAttribute("aria-pressed",unit==="cm");$("#u-in").setAttribute("aria-pressed",unit==="in");
+    drawSizes();labels();calc()}
+});
+drawSizes();labels();calc();
+</script>
+</body>
+</html>
