@@ -169,7 +169,7 @@ function calc(){
   const L=+$("#mylen").value, PL=+$("#plen").value;
   const balls=pick.balls&&L&&PL?Math.ceil(pick.balls*PL/L*1.1):null;
   let warn="";
-  if(naive.name!==pick.name) warn=`<p>Ha szó szerint követed a leírást, a(z) <b>${naive.name}</b> méretet választottad volna, és az a te kötéseddel <b>${fmt(naive.real)}&nbsp;${unit}</b> lenne körben.</p>`;
+  if(naive.name!==pick.name) warn=`<p>Ha szó szerint követed a leírást, ezt a méretet választottad volna: <b>${naive.name}</b>. Az a te kötéseddel <b>${fmt(naive.real)}&nbsp;${unit}</b> lenne körben.</p>`;
   $("#answer").innerHTML=`
     <div class="eyebrow">A válaszod</div>
     <h2>A te méreted: ${pick.name}. Készen ${fmt(pick.real)}&nbsp;${unit} lesz körben.</h2>
